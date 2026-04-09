@@ -1,5 +1,5 @@
 "use client";
 
-import AwardsManager from "@/pages/dashboard/AwardsManager";
+import AwardsManager from "@/page-components/dashboard/AwardsManager";
 
 export default AwardsManager;

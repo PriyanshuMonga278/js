@@ -1,5 +1,5 @@
 "use client";
 
-import Settings from "@/pages/dashboard/Settings";
+import Settings from "@/page-components/dashboard/Settings";
 
 export default Settings;

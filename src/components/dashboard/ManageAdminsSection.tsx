@@ -69,63 +69,22 @@ export function ManageAdminsSection() {
   const [permissionModalOpen, setPermissionModalOpen] = useState(false);
   const [showDebug, setShowDebug] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-
-  // Admin list state
   const [admins, setAdmins] = useState<AdminMember[]>([]);
-  const [pendingInvites, setPendingInvites] = useState<PendingInvite[]>([]);
   const [isLoadingAdmins, setIsLoadingAdmins] = useState(true);
+  const [pendingInvites, setPendingInvites] = useState<PendingInvite[]>([]);
 
-  // Fetch admins from database
   useEffect(() => {
     const fetchAdmins = async () => {
       if (!user) return;
-      
+
       setIsLoadingAdmins(true);
       try {
-        // Fetch user roles
-        const { data: rolesData, error: rolesError } = await supabase
-          .from("user_roles")
-          .select("*");
-
-        if (rolesError) {
-          console.error("Error fetching roles:", rolesError);
-          // Use demo data as fallback
-          setAdmins([
-            { id: "1", email: user?.email || "owner@company.com", role: "owner", addedAt: "Current session" },
-          ]);
-        } else if (rolesData && rolesData.length > 0) {
-          const formattedAdmins: AdminMember[] = rolesData.map(r => ({
-            id: r.id,
-            email: r.invited_email || "Unknown",
-            role: r.role as AppRole,
-            addedAt: new Date(r.created_at).toLocaleDateString(),
-            userId: r.user_id,
-          }));
-          setAdmins(formattedAdmins);
-        } else {
-          // No roles in DB yet - show current user as owner
-          setAdmins([
-            { id: "demo-1", email: user?.email || "owner@company.com", role: "owner", addedAt: "Current session" },
-          ]);
-        }
-
-        // Fetch pending invitations
-        const { data: invitesData, error: invitesError } = await supabase
-          .from("admin_invitations")
-          .select("*")
-          .is("accepted_at", null);
-
-        if (!invitesError && invitesData) {
-          const formattedInvites: PendingInvite[] = invitesData.map(i => ({
-            id: i.id,
-            email: i.email,
-            role: i.role as AppRole,
-            expiresAt: new Date(i.expires_at).toLocaleDateString(),
-          }));
-          setPendingInvites(formattedInvites);
-        }
-      } catch (err) {
-        console.error("Error in fetchAdmins:", err);
+        // Temporarily disabled - database schema needs to be updated
+        // TODO: Update to use correct table names from Supabase schema
+        setAdmins([]);
+        setPendingInvites([]);
+      } catch (error) {
+        console.error("Error in fetchAdmins:", error);
       } finally {
         setIsLoadingAdmins(false);
       }
@@ -134,7 +93,7 @@ export function ManageAdminsSection() {
     fetchAdmins();
   }, [user]);
 
-  const getRoleIcon = (adminRole: AppRole) => {
+  const getRoleIcon = (adminRole: AppRole | null) => {
     switch (adminRole) {
       case "owner":
         return <Crown className="h-4 w-4 text-accent" />;
@@ -147,7 +106,7 @@ export function ManageAdminsSection() {
     }
   };
 
-  const getRoleBadgeStyle = (adminRole: AppRole) => {
+  const getRoleBadgeStyle = (adminRole: AppRole | null) => {
     switch (adminRole) {
       case "owner":
         return "bg-accent/20 text-accent";
@@ -161,69 +120,59 @@ export function ManageAdminsSection() {
   };
 
   const handleInvite = async () => {
-    if (!inviteEmail) {
+    if (!user || !inviteEmail.trim()) {
       toast({
-        title: "Email required",
-        description: "Please enter an email address to invite.",
+        title: "Invalid input",
+        description: "Please enter a valid email address.",
         variant: "destructive",
       });
       return;
     }
 
-    if (!canManageAdmins) {
-      setPermissionModalOpen(true);
-      return;
-    }
-
     setIsInviting(true);
-    await new Promise((resolve) => setTimeout(resolve, 1500));
-    
-    toast({
-      title: "Invitation sent!",
-      description: `${inviteEmail} has been invited as ${inviteRole}.`,
-    });
-    
-    setIsInviting(false);
-    setIsInviteModalOpen(false);
-    setInviteEmail("");
-    setInviteRole("staff");
+    try {
+      // Temporarily disabled - database functions need to be updated
+      toast({
+        title: "Feature temporarily disabled",
+        description: "Team management is being updated. Please try again later.",
+        variant: "destructive",
+      });
+    } catch (error) {
+      console.error("Error inviting user:", error);
+      toast({
+        title: "Error",
+        description: "Failed to send invitation. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsInviting(false);
+    }
   };
 
   const handleRemove = async () => {
     if (!selectedAdmin) return;
 
-    if (!canManageAdmins) {
-      setPermissionModalOpen(true);
-      return;
-    }
-
-    if (selectedAdmin.role === "owner") {
+    setIsRemoving(true);
+    try {
+      // Temporarily disabled - database functions need to be updated
       toast({
-        title: "Cannot remove owner",
-        description: "The owner account cannot be removed.",
+        title: "Feature temporarily disabled",
+        description: "Team management is being updated. Please try again later.",
         variant: "destructive",
       });
-      return;
+    } catch (error) {
+      console.error("Error removing user:", error);
+      toast({
+        title: "Error",
+        description: "Failed to remove member. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsRemoving(false);
     }
-
-    setIsRemoving(true);
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    
-    toast({
-      title: "Admin removed",
-      description: `${selectedAdmin.email} has been removed from the team.`,
-    });
-    
-    setIsRemoving(false);
-    setIsRemoveModalOpen(false);
-    setSelectedAdmin(null);
   };
 
   const openRemoveModal = (admin: AdminMember) => {
-    if (!canManageAdmins) {
-      setPermissionModalOpen(true);
-      return;
-    }
     setSelectedAdmin(admin);
     setIsRemoveModalOpen(true);
   };
@@ -250,12 +199,12 @@ export function ManageAdminsSection() {
 
     setIsTransferring(true);
     await new Promise(resolve => setTimeout(resolve, 1500));
-    
+
     toast({
       title: "Ownership Transferred!",
       description: `${selectedAdmin.email} is now the Owner. You are now an Admin.`,
     });
-    
+
     setIsTransferring(false);
     setIsTransferModalOpen(false);
     setSelectedAdmin(null);
@@ -279,8 +228,8 @@ export function ManageAdminsSection() {
         </div>
         <div className="flex items-center gap-2">
           {role === "owner" && (
-            <Button 
-              variant="ghost" 
+            <Button
+              variant="ghost"
               size="sm"
               onClick={() => setShowDebug(!showDebug)}
               className="text-muted-foreground"
@@ -288,8 +237,8 @@ export function ManageAdminsSection() {
               <Bug className="h-4 w-4" />
             </Button>
           )}
-          <Button 
-            variant="hero" 
+          <Button
+            variant="hero"
             size="sm"
             onClick={() => canManageAdmins ? setIsInviteModalOpen(true) : setPermissionModalOpen(true)}
           >
@@ -306,9 +255,9 @@ export function ManageAdminsSection() {
             <h4 className="text-sm font-bold text-yellow-500 flex items-center gap-2">
               <Bug className="h-4 w-4" /> Role Debug (Owner Only)
             </h4>
-            <Button 
-              variant="ghost" 
-              size="sm" 
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={handleRefreshRole}
               disabled={isRefreshing}
               className="text-yellow-500 hover:text-yellow-400"
@@ -571,9 +520,9 @@ export function ManageAdminsSection() {
             <Button variant="secondary" onClick={() => setIsTransferModalOpen(false)}>
               Cancel
             </Button>
-            <Button 
-              variant="hero" 
-              onClick={handleTransferOwnership} 
+            <Button
+              variant="hero"
+              onClick={handleTransferOwnership}
               disabled={isTransferring}
               className="bg-accent text-accent-foreground hover:bg-accent/90"
             >

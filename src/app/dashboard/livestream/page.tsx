@@ -1,5 +1,5 @@
 "use client";
 
-import LivestreamManager from "@/pages/dashboard/LivestreamManager";
+import LivestreamManager from "@/page-components/dashboard/LivestreamManager";
 
 export default LivestreamManager;

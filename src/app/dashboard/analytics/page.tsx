@@ -1,5 +1,5 @@
 "use client";
 
-import Analytics from "@/pages/dashboard/Analytics";
+import Analytics from "@/page-components/dashboard/Analytics";
 
 export default Analytics;

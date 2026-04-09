@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -16,13 +16,15 @@ const logoIcon = "/logo-icon.jpeg";
 export default function Login() {
   const router = useRouter();
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { signIn, user, loading: authLoading } = useAuth();
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [rememberMe, setRememberMe] = useState(false);
 
-  const from = (location.state as { from?: { pathname: string } })?.from?.pathname || "/dashboard";
+  // Get redirect path from search params
+  const from = searchParams?.get('from') || "/dashboard";
 
   // Redirect if already logged in
   useEffect(() => {
@@ -168,7 +170,7 @@ export default function Login() {
                 <span className="text-sm text-muted-foreground">Remember me</span>
               </label>
               <Link
-                to="/forgot-password"
+                href="/forgot-password"
                 className="text-sm text-primary hover:underline"
               >
                 Forgot password?
@@ -226,4 +228,10 @@ export default function Login() {
       </div>
     </div>
   );
+}
+
+export async function getServerSideProps() {
+  return {
+    props: {},
+  };
 }

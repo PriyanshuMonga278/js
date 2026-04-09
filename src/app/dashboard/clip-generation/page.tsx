@@ -1,5 +1,5 @@
 "use client";
 
-import ClipGeneration from "@/pages/dashboard/ClipGeneration";
+import ClipGeneration from "@/page-components/dashboard/ClipGeneration";
 
 export default ClipGeneration;

@@ -17,7 +17,7 @@ const logoIcon = "/logo-icon.jpeg";
 export default function Signup() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const mode = searchParams.get("mode") || "pro";
+  const mode = searchParams?.get("mode") || "pro";
   const { signUp, user, loading: authLoading } = useAuth();
   
   const [showPassword, setShowPassword] = useState(false);
@@ -312,4 +312,10 @@ export default function Signup() {
       </div>
     </div>
   );
+}
+
+export async function getServerSideProps() {
+  return {
+    props: {},
+  };
 }

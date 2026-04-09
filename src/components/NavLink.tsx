@@ -10,13 +10,12 @@ interface NavLinkCompatProps {
   className?: string;
   activeClassName?: string;
   children?: React.ReactNode;
-  [key: string]: unknown;
 }
 
 const NavLink = forwardRef<HTMLAnchorElement, NavLinkCompatProps>(
   ({ className, activeClassName, to, ...props }, ref) => {
     const pathname = usePathname();
-    const isActive = pathname === to || (to !== "/" && pathname.startsWith(to));
+    const isActive = pathname === to || (to !== "/" && pathname && pathname.startsWith(to as string));
 
     return (
       <Link

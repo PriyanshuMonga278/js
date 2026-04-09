@@ -1,5 +1,5 @@
 "use client";
 
-import WinnerPortal from "@/pages/WinnerPortal";
+import WinnerPortal from "@/page-components/WinnerPortal";
 
 export default WinnerPortal;

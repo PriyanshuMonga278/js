@@ -18,7 +18,7 @@ const navLinks = [
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const pathname = usePathname();
-  const isDashboard = pathname.startsWith("/dashboard");
+  const isDashboard = pathname?.startsWith("/dashboard") || false;
 
   if (isDashboard) return null;
 

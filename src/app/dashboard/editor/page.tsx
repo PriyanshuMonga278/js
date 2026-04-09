@@ -1,5 +1,5 @@
 "use client";
 
-import VideoEditor from "@/pages/dashboard/VideoEditor";
+import VideoEditor from "@/page-components/dashboard/VideoEditor";
 
 export default VideoEditor;

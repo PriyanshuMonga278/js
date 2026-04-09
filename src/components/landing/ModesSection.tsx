@@ -399,7 +399,7 @@ export function ModesSection() {
                   onClick={() => setHelpModalOpen(false)}
                   asChild
                 >
-                  <Link to={`/signup?mode=${recommendation}`}>
+                  <Link href={`/signup?mode=${recommendation}`}>
                     {recommendation === 'pro' ? 'Start Pro' : 'Try Easy'}
                   </Link>
                 </Button>

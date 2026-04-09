@@ -1,5 +1,5 @@
 "use client";
 
-import Index from "@/pages/Index";
+import Index from "@/page-components/Index";
 
 export default Index;

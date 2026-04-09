@@ -56,7 +56,7 @@ export default function ForgotPassword() {
               If an account with that email exists, we've sent you a link to reset your password.
             </p>
             <Link
-              to="/login"
+              href="/login"
               className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
             >
               <ArrowLeft className="h-4 w-4" />
@@ -66,7 +66,7 @@ export default function ForgotPassword() {
         ) : (
           <>
             <Link
-              to="/login"
+              href="/login"
               className="inline-flex items-center gap-2 text-muted-foreground hover:text-foreground mb-6 transition-colors"
             >
               <ArrowLeft className="h-4 w-4" />

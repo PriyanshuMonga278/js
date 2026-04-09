@@ -1,5 +1,5 @@
 "use client";
 
-import TemplatesManager from "@/pages/dashboard/TemplatesManager";
+import TemplatesManager from "@/page-components/dashboard/TemplatesManager";
 
 export default TemplatesManager;

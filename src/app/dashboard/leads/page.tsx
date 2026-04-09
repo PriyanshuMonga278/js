@@ -1,5 +1,5 @@
 "use client";
 
-import LeadsCRM from "@/pages/dashboard/LeadsCRM";
+import LeadsCRM from "@/page-components/dashboard/LeadsCRM";
 
 export default LeadsCRM;

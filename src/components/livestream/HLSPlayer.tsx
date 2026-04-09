@@ -171,10 +171,14 @@ export const HLSPlayer = memo(
             });
 
             hls.loadSource(streamSrc);
-            hls.attachMedia(video);
+            if (video) {
+              hls.attachMedia(video);
+            }
 
             hls.on(Hls.Events.MANIFEST_PARSED, () => {
-              video.play().catch(() => {});
+              if (video) {
+                video.play().catch(() => {});
+              }
             });
 
             hls.on(Hls.Events.ERROR, (_event, data) => {
@@ -201,7 +205,7 @@ export const HLSPlayer = memo(
             });
 
             hlsRef.current = hls;
-          } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
+          } else if (video && video.canPlayType("application/vnd.apple.mpegurl")) {
             video.src = streamSrc;
             video.play().catch(() => {});
           }

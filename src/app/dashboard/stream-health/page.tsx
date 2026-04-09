@@ -1,5 +1,5 @@
 "use client";
 
-import StreamHealth from "@/pages/dashboard/StreamHealth";
+import StreamHealth from "@/page-components/dashboard/StreamHealth";
 
 export default StreamHealth;

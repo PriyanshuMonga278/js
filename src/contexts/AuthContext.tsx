@@ -84,45 +84,49 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signIn = async (email: string, password: string, rememberMe = false) => {
-    // Check rate limiting
-    const rateCheck = checkRateLimit(email);
-    if (!rateCheck.allowed) {
-      const minutes = Math.ceil((rateCheck.remainingTime || 0) / 60000);
+    try {
+      // Check rate limiting
+      const rateCheck = checkRateLimit(email);
+      if (!rateCheck.allowed) {
+        const minutes = Math.ceil((rateCheck.remainingTime || 0) / 60000);
+        return {
+          error: {
+            message: `Too many failed attempts. Please try again in ${minutes} minute(s).`,
+            status: 429,
+          } as AuthError,
+        };
+      }
+
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+      });
+
+      if (error) {
+        recordFailedAttempt(email);
+        return {
+          error: {
+            ...error,
+            message: "Invalid email or password",
+          } as AuthError,
+        };
+      }
+
+      // Clear attempts on successful login
+      clearAttempts(email);
+
+      return { error: null };
+    } catch (error) {
       return {
         error: {
-          message: `Too many failed attempts. Please try again in ${minutes} minute(s).`,
-          status: 429,
+          message:
+            error instanceof Error
+              ? error.message
+              : "Unable to sign in. Check your network or Supabase configuration.",
+          status: 500,
         } as AuthError,
       };
     }
-
-    const { error } = await supabase.auth.signInWithPassword({
-      email,
-      password,
-    });
-
-    if (error) {
-      recordFailedAttempt(email);
-      // Generic error message for security - don't reveal if email exists
-      return {
-        error: {
-          ...error,
-          message: "Invalid email or password",
-        } as AuthError,
-      };
-    }
-
-    // Clear attempts on successful login
-    clearAttempts(email);
-
-    // Handle remember me by updating session persistence
-    if (!rememberMe) {
-      // Session will naturally expire based on Supabase settings
-      // For shorter sessions without "remember me", we don't do anything special
-      // as the default session is already time-limited
-    }
-
-    return { error: null };
   };
 
   const signUp = async (
@@ -130,20 +134,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     password: string,
     metadata?: { name?: string; company?: string }
   ) => {
-    const { error } = await supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        emailRedirectTo: window.location.origin,
-        data: metadata,
-      },
-    });
+    try {
+      const { error } = await supabase.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo: window.location.origin,
+          data: metadata,
+        },
+      });
 
-    if (error) {
       return { error };
+    } catch (error) {
+      return {
+        error: {
+          message:
+            error instanceof Error
+              ? error.message
+              : "Unable to sign up. Check your network or Supabase configuration.",
+          status: 500,
+        } as AuthError,
+      };
     }
-
-    return { error: null };
   };
 
   const signOut = async () => {
@@ -151,12 +163,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   };
 
   const resetPassword = async (email: string) => {
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(email, {
+        redirectTo: `${window.location.origin}/reset-password`,
+      });
 
-    // Always return success to prevent email enumeration
-    return { error: null };
+      return { error: null };
+    } catch (error) {
+      return {
+        error: {
+          message:
+            error instanceof Error
+              ? error.message
+              : "Unable to reset password. Check your network or Supabase configuration.",
+          status: 500,
+        } as AuthError,
+      };
+    }
   };
 
   return (
